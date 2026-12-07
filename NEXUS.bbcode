@@ -1,0 +1,45 @@
+[size=5][b]Krane's Bigger Containers[/b][/size]
+
+Bigger item containers for SurrounDead 0.8.0, with the sizes of BigContainersss, rebuilt for the current game version. Containers you already own are grown in place, and every item stays in its cell.
+
+[size=4][b]Sizes[/b][/size]
+[list]
+[*]Ammo tin: 6x5 to 10x10
+[*]Large toolbox: 7x5 to 10x10
+[*]Lunch box: 6x4 to 10x10
+[*]Med bag: 6x7 to 10x10
+[*]Military secure container: 6x3 to 10x20
+[*]Weapons case: 10x4 to 10x20
+[/list]
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]SurrounDead 0.8.0
+[*]UE4SS 4.0.0. The copy that comes with the SDCoop co-op mod works. Do not run two UE4SS copies.
+[/list]
+
+[size=4][b]Install[/b][/size]
+[list=1]
+[*]Close the game and back up your saves (Saved/SaveGames).
+[*]Copy [i]KranesBiggerContainers_P.pak[/i] from the archive to [i]SurrounDead/Content/Paks/mods/[/i]. Create the [i]mods[/i] folder if it does not exist.
+[*]Extract the [i]SD-KranesBiggerContainers[/i] folder from the archive into [i]SurrounDead/Binaries/Win64/ue4ss/Mods/[/i]. You should end up with [i]Mods/SD-KranesBiggerContainers/enabled.txt[/i] and a [i]Scripts[/i] folder next to it.
+[*]Remove BigContainersss if you have it installed.
+[/list]
+
+[size=4][b]Containers you already own[/b][/size]
+The host grows every container from an older save automatically. Containers in your inventory, including ones inside backpacks and other containers, grow a few seconds after the save loads. Containers in stashes, vehicles, storage and bodies grow within about 30 seconds of being loaded. Until a container has grown, its open window can show items in the wrong cells; this corrects itself once it has grown. A container lying on the ground grows once you pick it up.
+
+[size=4][b]Settings[/b][/size]
+Edit [i]Mods/SD-KranesBiggerContainers/Scripts/config.lua[/i] and restart the game. [i]debug = true[/i] logs every migration step to [i]UE4SS.log[/i] with the prefix [i][SD-KranesBiggerContainers] debug:[/i]. Turn it on only when reporting a problem; it writes several lines per second while containers load. Installing a new version replaces [i]config.lua[/i], so set it again after an update.
+
+[size=4][b]Co-op[/b][/size]
+Every player must install the same version. Only the host grows containers.
+
+[size=4][b]Uninstall[/b][/size]
+[color=#ff6666][b]Empty the enlarged containers first.[/b][/color] Removing the mod after containers have grown is not supported.
+
+[size=4][b]Credits[/b][/size]
+Container sizes from BigContainersss (https://www.nexusmods.com/surroundead/mods/131).
+
+[size=4][b]Source and license[/b][/size]
+Open source (MIT): https://github.com/LeeKrane/SD-KranesBiggerContainers
