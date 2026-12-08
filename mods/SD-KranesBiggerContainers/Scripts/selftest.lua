@@ -493,30 +493,38 @@ do
 end
 
 do
-    local hooks, notify, loop, finds = {}, {}, nil, 0
-    local saved = { NotifyOnNewObject, RegisterLoadMapPreHook, LoopAsync, ExecuteInGameThread, StaticFindObject, M.step, M.log }
-    NotifyOnNewObject = function(path, fn) notify[path:match("([%w_]+)$")] = fn end
+    local hooks, world, loop, finds = {}, {}, nil, 0
+    local saved = { FindAllOf, RegisterLoadMapPreHook, LoopInGameThreadWithDelay, StaticFindObject, M.step, M.log }
+    FindAllOf = function(c) return c == "BP_PlayerCharacter_C" and world or nil end
     RegisterLoadMapPreHook = function(fn) hooks[#hooks + 1] = fn end
-    LoopAsync = function(_, fn) loop = fn end
-    ExecuteInGameThread = function(fn) fn() end
+    LoopInGameThreadWithDelay = function(_, fn) loop = fn end
     StaticFindObject = function() finds = finds + 1; return { IsValid = function() return true end } end
     local seen
     M.step = function(o) seen = o end
     M.log = function() end
     package.loaded.main = nil
     dofile("main.lua")
-    notify.BP_PlayerCharacter_C("old pawn")
-    notify.BP_JigComponent_C("old component")
+    world = { "old pawn" }
     loop()
+    check(#seen.pawns == 1 and seen.pawns[1] == "old pawn" and seen.watch == false, "m pawns polled on the game thread, no component watch")
     seen.state.known = { "old component" }
     check(#hooks == 1, "m load-map hook registered " .. #hooks)
     if hooks[1] then hooks[1]() end
-    notify.BP_PlayerCharacter_C("new pawn")
+    world = { "new pawn" }
     loop()
     check(seen.state.known == nil and #seen.state.added == 0, "m old components dropped on map load")
     check(#seen.pawns == 1 and seen.pawns[1] == "new pawn", "m old pawns dropped on map load")
     check(finds == 2, "m jig class resolved again after map load " .. finds)
-    NotifyOnNewObject, RegisterLoadMapPreHook, LoopAsync, ExecuteInGameThread, StaticFindObject, M.step, M.log = table.unpack(saved)
+    FindAllOf, RegisterLoadMapPreHook, LoopInGameThreadWithDelay, StaticFindObject, M.step, M.log = table.unpack(saved)
+end
+
+for _, n in ipairs({ "main.lua" }) do
+    local f = assert(io.open(n, "rb"))
+    local s = f:read("*a")
+    f:close()
+    for _, p in ipairs({ "LoopAsync", "ExecuteWithDelay", "ExecuteInGameThread%(%s*function" }) do
+        assert(not s:find(p), n .. " runs Lua off the game thread or passes an inline callback: " .. p)
+    end
 end
 
 if fails > 0 then error(fails .. " selftest failures") end
